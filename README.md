@@ -1,0 +1,263 @@
+# 🚨 First Responder Network (FRN)
+
+> **Google Solution Challenge 2026 — India**
+
+A real-time emergency response platform that connects nearby verified doctors to medical emergencies in under 60 seconds. When every second counts, FRN bridges the gap between an emergency and the closest qualified medical professional.
+
+---
+
+## 🎯 Problem Statement
+
+In India, the average ambulance response time is **20–30 minutes** in urban areas and over an hour in rural regions. During cardiac arrests, strokes, or severe trauma, the **first 5 minutes** are critical — known as the "golden period." Most bystanders lack medical training and wait helplessly for an ambulance that may arrive too late.
+
+**FRN solves this by instantly alerting verified doctors within a 2 km radius** of any reported emergency, enabling them to reach the scene and provide life-saving first aid before the ambulance arrives.
+
+---
+
+## 🌍 UN Sustainable Development Goals
+
+| SDG | Goal | How FRN Contributes |
+|-----|------|---------------------|
+| 🏥 | **SDG 3 — Good Health and Well-Being** | Reduces emergency mortality by connecting nearby doctors to patients within minutes |
+| 🏙️ | **SDG 11 — Sustainable Cities and Communities** | Builds safer urban communities through coordinated emergency response infrastructure |
+
+---
+
+## 🏗️ Architecture
+
+```
+┌────────────────────────────────────────────────────────────────────┐
+│                        FIRST RESPONDER NETWORK                     │
+├────────────────────────────────────────────────────────────────────┤
+│                                                                    │
+│  ┌──────────────────┐    ┌───────────────────┐    ┌──────────────┐ │
+│  │  Mobile App      │    │  Control Room     │    │  Backend     │ │
+│  │  (Flutter)       │    │  Dashboard        │    │  (Python)    │ │
+│  │                  │    │  (React + Vite)   │    │              │ │
+│  │  • Doctor Login  │    │  • Dispatch Panel │    │  • FCM Push  │ │
+│  │  • Alert Screen  │    │  • Live Map       │    │  • Dispatch  │ │
+│  │  • Navigation    │    │  • Incident Mgmt  │    │  • Routing   │ │
+│  │  • Report Submit │    │  • Doctor Mgmt    │    │  • Reports   │ │
+│  └────────┬─────────┘    └────────┬──────────┘    └──────┬───────┘ │
+│           │                       │                      │         │
+│           └───────────┬───────────┴──────────────────────┘         │
+│                       │                                            │
+│              ┌────────▼─────────┐                                  │
+│              │   Firebase       │                                  │
+│              │  • Firestore DB  │                                  │
+│              │  • Auth          │                                  │
+│              │  • Cloud Funcs   │                                  │
+│              │  • FCM           │                                  │
+│              │  • Hosting       │                                  │
+│              └──────────────────┘                                  │
+└────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## ✨ Key Features
+
+### 📱 Doctor Mobile App (Flutter)
+- **Secure Authentication** — Email/password signup with admin approval workflow
+- **Real-time Alerts** — Push notifications via FCM when an emergency is reported within 2 km
+- **Smart Dispatch** — Haversine formula with 1.3× road-correction calculates distance and ETA locally, refined by route API
+- **Live Navigation** — Google Maps integration with polyline routing to incident location
+- **Incident Reports** — Structured post-response reports (actions taken, vitals, outcome, notes)
+- **Response History** — View past incidents with expandable report details
+
+### 🖥️ Control Room Dashboard (React)
+- **Emergency Dispatch** — Click-to-dispatch with map-based location selection and auto reverse geocoding
+- **Live Map** — Real-time doctor location tracking with custom markers
+- **Incident Management** — Filter active/resolved incidents, view full report details inline
+- **Doctor Approval** — Admin workflow to verify and approve registered doctors
+- **Status Tracking** — Real-time incident lifecycle (pending → accepted → on_scene → resolved)
+
+### ⚙️ Backend (Python Cloud Functions)
+- **Proximity-based Dispatch** — Alerts only doctors within 2 km using Haversine distance calculation
+- **Closest Doctor Priority** — If multiple doctors respond, the system automatically assigns the closest one
+- **FCM Push Notifications** — High-priority Android notifications for instant alerting
+- **Route API** — Provides driving distance, duration, and polyline for navigation
+- **Report Management** — Stores structured medical response reports
+
+---
+
+## 🔄 How It Works
+
+```
+1. 📞 Bystander calls 112 (emergency)
+         │
+2. 🖥️ Operator creates incident on Dashboard
+         │      (clicks map → sets location → dispatches)
+         │
+3. ⚡ Cloud Function triggers automatically
+         │      (finds all on-duty doctors within 2 km)
+         │
+4. 📲 Nearby doctors get push notification
+         │      (alert screen shows emergency type, distance, ETA)
+         │
+5. ✅ Doctor taps "RESPOND TO ALERT"
+         │      (closest doctor gets priority assignment)
+         │
+6. 🗺️ Navigation screen guides doctor to scene
+         │      (live map, polyline route, countdown timer)
+         │
+7. 🏥 Doctor arrives, provides first aid
+         │
+8. 📋 Doctor submits incident report
+         │      (actions taken, vitals, outcome, notes)
+         │
+9. ✓ Incident marked as resolved
+```
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| **Mobile App** | Flutter (Dart) |
+| **Dashboard** | React 19, Vite 8, TailwindCSS 4 |
+| **Backend** | Python, Firebase Cloud Functions (2nd Gen) |
+| **Database** | Cloud Firestore (real-time) |
+| **Auth** | Firebase Authentication |
+| **Push Notifications** | Firebase Cloud Messaging (FCM) |
+| **Maps** | Google Maps (mobile), Leaflet + OpenStreetMap (dashboard) |
+| **Hosting** | Firebase Hosting |
+| **Geocoding** | Nominatim (dashboard), Google Geocoding (mobile) |
+
+---
+
+## 📂 Project Structure
+
+```
+FRN/
+├── firstresponder_app/          # Flutter mobile app
+│   └── lib/
+│       ├── screens/
+│       │   ├── login_screen.dart
+│       │   ├── signup_screen.dart
+│       │   ├── home_screen.dart
+│       │   ├── alert_screen.dart
+│       │   ├── navigation_screen.dart
+│       │   ├── report_screen.dart
+│       │   └── history_screen.dart
+│       ├── services/
+│       │   ├── auth_service.dart
+│       │   └── firestore_service.dart
+│       └── main.dart
+│
+├── firstresponder-dashboard/    # React web dashboard
+│   └── src/
+│       ├── pages/
+│       │   ├── Dashboard.jsx
+│       │   ├── IncidentHistory.jsx
+│       │   ├── IncidentDetail.jsx
+│       │   ├── DoctorsManagement.jsx
+│       │   ├── CreateIncident.jsx
+│       │   └── Login.jsx
+│       ├── components/
+│       │   ├── Navbar.jsx
+│       │   ├── IncidentCard.jsx
+│       │   └── DoctorCard.jsx
+│       └── firebase/
+│           └── config.js
+│
+├── firstresponder-backend/      # Cloud Functions
+│   └── functions/
+│       ├── main.py
+│       ├── dispatch.py          # Auto-dispatch on incident creation
+│       ├── accept_incident.py   # Closest doctor assignment
+│       ├── get_route.py         # Route & polyline API
+│       ├── notifications.py     # FCM notifications
+│       ├── incidents.py         # Incident lifecycle handlers
+│       └── reports.py           # Report submission & location updates
+│
+└── README.md
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+- Flutter SDK (≥ 3.11)
+- Node.js (≥ 18)
+- Python 3.11+
+- Firebase CLI
+- A Firebase project with Firestore, Auth, FCM, and Cloud Functions enabled
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/tbharathraj205/FRN.git
+cd FRN
+```
+
+### 2. Mobile App Setup
+
+```bash
+cd firstresponder_app
+flutter pub get
+flutter run
+```
+
+### 3. Dashboard Setup
+
+```bash
+cd firstresponder-dashboard
+npm install
+npm run dev          # Development
+npm run build        # Production build
+firebase deploy      # Deploy to Firebase Hosting
+```
+
+### 4. Backend Setup
+
+```bash
+cd firstresponder-backend
+firebase deploy --only functions
+```
+
+---
+
+## 🔐 Firebase Configuration
+
+The project uses **Firebase** with the following services:
+
+| Service | Purpose |
+|---------|---------|
+| **Firestore** | Real-time database for incidents, doctors, reports, dispatch logs |
+| **Authentication** | Doctor login/signup with email and password |
+| **Cloud Functions** | Serverless backend for dispatch, routing, notifications |
+| **Cloud Messaging** | Push notifications to alert nearby doctors |
+| **Hosting** | Dashboard deployment at [first-responder-network.web.app](https://first-responder-network.web.app) |
+
+---
+
+## 📊 Firestore Collections
+
+| Collection | Purpose |
+|-----------|---------|
+| `incidents` | Emergency incidents with location, type, status, assigned doctor |
+| `doctors` | Registered doctors with approval status, location, FCM token |
+| `reports` | Post-response medical reports (actions, vitals, outcome, notes) |
+| `dispatch_log` | Audit trail of which doctors were alerted per incident |
+
+---
+
+## 🌐 Live Demo
+
+- **Dashboard**: [https://first-responder-network.web.app](https://first-responder-network.web.app)
+
+---
+
+## 👥 Team
+
+Built for **Google Solution Challenge 2026 — India**
+
+---
+
+## 📄 License
+
+This project is built for the Google Solution Challenge 2026 and is open source.
